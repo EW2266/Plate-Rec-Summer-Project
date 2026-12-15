@@ -6,3 +6,7 @@ ultralytics
 huggingface_hub
 git+https://github.com/THU-MIG/yolov10.git
 torchvision 
+inference-sdk
+SQLAlchemy>=2.0
+# Database driver, only for the database you connect to:
+#   PostgreSQL: psycopg[binary]    MySQL: pymysql    SQLite: built in

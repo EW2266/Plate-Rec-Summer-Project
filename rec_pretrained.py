@@ -1,3 +1,4 @@
+import os
 import cv2
 import matplotlib.pyplot as plt
 from inference_sdk import InferenceHTTPClient
@@ -8,7 +9,7 @@ import easyocr
 # Initialize the inference client
 CLIENT = InferenceHTTPClient(
     api_url="https://detect.roboflow.com",
-    api_key="uU2L1z0e1EBGKvgwmm0J"
+    api_key=os.environ["ROBOFLOW_API_KEY"],  # export it in your shell; never commit it
 )
 
 # Perform inference
