@@ -8,6 +8,12 @@ you set `DATABASE_URL`.
 ## Quick start
 
 ```bash
+# Make your own virtual environment (git ignores venv/ and .venv/)
+python -m venv .venv
+source .venv/bin/activate            # Windows: .venv\Scripts\activate
+
+# PyTorch first. Everything here runs on the CPU, so the CPU build is enough and a much smaller download:
+pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
 pip install -r requirements.txt
 
 # Read plates from photos and log them. With no database set, visits last for this run only.
@@ -83,6 +89,7 @@ if event.opens_gate:
 |---|---|
 | `parking_gate/` | The gate: plate detection and OCR (`recognizer.py`), entry/exit rules (`gate.py`), storage (`store.py`) and the command line |
 | `schema.sql`, `.env.example` | Database table and settings |
+| `requirements.txt`, `requirements-experiments.txt` | Packages for the gate, and extra ones for the experiment scripts (use a separate venv for those) |
 | `tests/` | Tests for the gate rules, run against both the in-memory and SQL stores |
 | `yolo_10_train.py` | Trains the YOLOv8n plate detector (the training dataset is not included) |
 | `runs/` | YOLO training outputs, including the weights the gate uses (`runs/detect/train10/weights/best.pt`) |

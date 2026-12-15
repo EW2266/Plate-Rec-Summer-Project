@@ -5,3 +5,7 @@ tesseract_training/
 .env
 *.db
 __pycache__/
+
+# Virtual environments: each user makes their own
+venv/
+.venv/

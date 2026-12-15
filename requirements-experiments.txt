@@ -1,0 +1,10 @@
+# For the older experiment scripts (plate_rec.py, rec_pretrained.py, plate_img_gen.py, the YOLOv10 notebook).
+# Use a separate venv: the YOLOv10 repo installs its own older fork under the name "ultralytics",
+# which would replace the version parking_gate uses.
+-r requirements.txt
+imutils
+matplotlib
+fonttools
+huggingface_hub
+inference-sdk
+git+https://github.com/THU-MIG/yolov10.git

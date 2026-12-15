@@ -1,14 +1,9 @@
-opencv-python
-easyocr
-fast-plate-ocr[onnx]
-dill  # needed to load the 2024 YOLO weights with current ultralytics
-imutils
-uuid
+# What parking_gate needs. Install PyTorch first (see the README) to pick the CPU or GPU build.
 ultralytics
-huggingface_hub
-git+https://github.com/THU-MIG/yolov10.git
-torchvision 
-inference-sdk
+fast-plate-ocr[onnx]
+easyocr  # only for --ocr easyocr
+opencv-python
+dill  # needed to load the 2024 YOLO weights with current ultralytics
 SQLAlchemy>=2.0
 # Database driver, only for the database you connect to:
 #   PostgreSQL: psycopg[binary]    MySQL: pymysql    SQLite: built in
