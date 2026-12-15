@@ -1,5 +1,7 @@
 opencv-python
 easyocr
+fast-plate-ocr[onnx]
+dill  # needed to load the 2024 YOLO weights with current ultralytics
 imutils
 uuid
 ultralytics

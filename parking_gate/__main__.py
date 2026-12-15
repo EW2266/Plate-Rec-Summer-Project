@@ -1,6 +1,6 @@
 """Command line:
 
-  python -m parking_gate scan images/test8.jpg [--direction in|out|auto]
+  python -m parking_gate scan images/test8.jpg [--direction in|out|auto] [--ocr fast-plate|easyocr]
   python -m parking_gate read ABC123           # record a plate without the camera models
   python -m parking_gate parked                # cars currently inside
 
@@ -12,7 +12,7 @@ import sys
 from datetime import timedelta
 
 from .gate import DIRECTIONS, ParkingGate
-from .recognizer import DEFAULT_WEIGHTS
+from .recognizer import DEFAULT_OCR, DEFAULT_WEIGHTS, OCR_ENGINES
 from .store import MemoryStore, open_store
 
 
@@ -38,6 +38,7 @@ def main(argv=None):
     scan = sub.add_parser("scan", help="read plates from images and record them")
     scan.add_argument("images", nargs="+")
     scan.add_argument("--weights", default=DEFAULT_WEIGHTS)
+    scan.add_argument("--ocr", choices=OCR_ENGINES, default=DEFAULT_OCR, help="OCR engine (default %(default)s)")
     read = sub.add_parser("read", help="record plates typed in, without the models")
     read.add_argument("plates", nargs="+")
     sub.add_parser("parked", help="list cars currently inside")
@@ -55,7 +56,7 @@ def main(argv=None):
         recognizer = None
         if args.command == "scan":
             from .recognizer import PlateRecognizer
-            recognizer = PlateRecognizer(args.weights)
+            recognizer = PlateRecognizer(args.weights, args.ocr)
         gate = ParkingGate(store, recognizer, args.direction, timedelta(seconds=args.cooldown), camera=args.camera)
         if args.command == "scan":
             for image in args.images:

@@ -113,5 +113,29 @@ class ImageTests(unittest.TestCase):
         self.assertEqual(ParkingGate(MemoryStore(), FakeRecognizer([])).handle_image("x").reason, "no plate found")
 
 
+
+class FastPlateOcrTests(unittest.TestCase):
+    """The adapter around fast-plate-ocr, with a stand-in for the model."""
+
+    def make(self, plate, probs):
+        import types
+        from parking_gate.recognizer import FastPlateOcr
+        prediction = types.SimpleNamespace(plate=plate, char_probs=probs)
+        ocr = FastPlateOcr.__new__(FastPlateOcr)  # skip loading the real model
+        ocr._model = types.SimpleNamespace(run=lambda crop, return_confidence: [prediction])
+        return ocr
+
+    def test_confidence_is_least_sure_character(self):
+        import numpy as np
+        self.assertEqual(self.make("9kic-332", np.array([0.99, 0.6, 0.95])).read(None), ("9KIC332", 0.6))
+
+    def test_empty_plate(self):
+        self.assertEqual(self.make("___", None).read(None), ("", 0.0))
+
+    def test_unknown_engine(self):
+        from parking_gate.recognizer import PlateRecognizer
+        with self.assertRaises(ValueError):
+            PlateRecognizer(ocr="tesseract")
+
 if __name__ == "__main__":
     unittest.main()

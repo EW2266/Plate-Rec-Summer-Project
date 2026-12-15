@@ -1,7 +1,7 @@
 # Plate-Rec-Summer-Project
 
-An automated parking-gate system. A YOLOv8 model finds the license plate in a camera image, EasyOCR reads it, and the
-`parking_gate` package logs each car's entry and exit, so no tickets or manual registration are needed. Visits are kept
+An automated parking-gate system. A YOLOv8 model finds the license plate in a camera image, a plate-specific OCR model
+reads it, and the `parking_gate` package logs each car's entry and exit, so no tickets or manual registration are needed. Visits are kept
 in memory by default, and go to a database (SQLite, PostgreSQL, MySQL or anything else SQLAlchemy supports) as soon as
 you set `DATABASE_URL`.
 
@@ -21,6 +21,19 @@ python -m parking_gate read 7ABC123              # log a plate by hand, without 
 
 python -m unittest discover tests                # tests (only need SQLAlchemy, not the models)
 ```
+
+## Reading the characters
+
+The plate crop goes to an OCR engine. Both options run on the CPU, so no GPU (or GPU memory) is needed:
+
+| `--ocr` | Engine | Plates in `images/` read exactly | Time per plate (CPU) |
+|---|---|---|---|
+| `fast-plate` (default) | [fast-plate-ocr](https://github.com/ankandrew/fast-plate-ocr) `cct-s-v2-global-model`, trained only on license plates | 13 of 13 | ~30 ms |
+| `easyocr` | [EasyOCR](https://github.com/JaidedAI/EasyOCR), a general text reader (crop enlarged and contrast-boosted first) | 2 of 13 | ~1 s |
+
+EasyOCR confuses look-alike characters (8/B, 0/Q, 4/L) and picks up the frame text ("California", dealer names). An
+earlier attempt, training Tesseract on images generated in the California plate font (`plate_img_gen.py`), did not work
+either. The plate-specific model needs neither font training nor a GPU. Its weights (a few MB) download on first use.
 
 ## How the gate decides
 
@@ -68,7 +81,7 @@ if event.opens_gate:
 
 | File | What it does |
 |---|---|
-| `parking_gate/` | The gate: plate recognition (`recognizer.py`), entry/exit rules (`gate.py`), storage (`store.py`) and the command line |
+| `parking_gate/` | The gate: plate detection and OCR (`recognizer.py`), entry/exit rules (`gate.py`), storage (`store.py`) and the command line |
 | `schema.sql`, `.env.example` | Database table and settings |
 | `tests/` | Tests for the gate rules, run against both the in-memory and SQL stores |
 | `yolo_10_train.py` | Trains the YOLOv8n plate detector (the training dataset is not included) |
@@ -76,12 +89,13 @@ if event.opens_gate:
 | `plate_rec_yolo.py`, `extract_plate.py` | The original detection and OCR scripts the gate's recognizer is based on |
 | `plate_caarcascade.py`, `plate_rec.py` | Earlier approaches: an OpenCV Haar cascade, and contour detection |
 | `rec_pretrained.py` | Roboflow's hosted plate detector, for comparison (needs `ROBOFLOW_API_KEY`) |
-| `plate_img_gen.py` | Generates synthetic character images in a plate-style font, for Tesseract training (`train_ocr.py` is a placeholder) |
+| `plate_img_gen.py` | Generates synthetic character images in the plate font, from the abandoned Tesseract-training approach (`train_ocr.py` is a placeholder) |
 
 ## Credits
 
 - [Ultralytics YOLOv8](https://github.com/ultralytics/ultralytics) (AGPL-3.0) for detection, with experiments using
   [YOLOv10](https://github.com/THU-MIG/yolov10) from Tsinghua University (THU-MIG).
+- [fast-plate-ocr](https://github.com/ankandrew/fast-plate-ocr) by ankandrew (MIT License) reads the plates.
 - [EasyOCR](https://github.com/JaidedAI/EasyOCR) by JaidedAI and [Tesseract OCR](https://github.com/tesseract-ocr/tesseract)
   for character recognition, and [Roboflow](https://roboflow.com) for the hosted detector comparison.
 - [SQLAlchemy](https://www.sqlalchemy.org) for database access.
